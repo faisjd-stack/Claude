@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DeliveryDay {
+  TUESDAY
+  THURSDAY
+}
+
+enum Frequency {
+  WEEKLY
+  BIWEEKLY
+}
+
+enum CustomerStatus {
+  PENDING    // signed up, awaiting admin review
+  APPROVED   // admin approved, awaiting payment setup
+  ACTIVE     // subscription live, deliveries scheduled
+  REJECTED   // admin declined (e.g. outside delivery zone)
+  CANCELED   // subscription ended
+}
+
+model Customer {
+  id                   String         @id @default(cuid())
+  name                 String
+  email                String         @unique
+  phone                String?
+  address              String
+  deliveryDay          DeliveryDay
+  frequency            Frequency
+  status               CustomerStatus @default(PENDING)
+  accessToken          String         @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  reviewedAt           DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+}
