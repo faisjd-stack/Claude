@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { generateAccessToken } from "@/lib/tokens";
+import { checkDeliveryZone } from "@/lib/deliveryZone";
 
 const DELIVERY_DAYS = ["TUESDAY", "THURSDAY"];
 const FREQUENCIES = ["WEEKLY", "BIWEEKLY"];
@@ -34,16 +35,37 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Choose a valid delivery frequency." }, { status: 400 });
   }
 
+  const trimmedAddress = address.trim();
+
+  // If we can confirm the address is within the delivery radius, skip
+  // manual review. Any geocoding failure falls back to manual review
+  // rather than blocking signup.
+  let zoneCheck: Awaited<ReturnType<typeof checkDeliveryZone>> = {
+    coordinates: null,
+    distanceMiles: null,
+    withinZone: false,
+  };
+  try {
+    zoneCheck = await checkDeliveryZone(trimmedAddress);
+  } catch (err) {
+    console.error("Delivery zone check failed:", err);
+  }
+
   try {
     const customer = await prisma.customer.create({
       data: {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
-        address: address.trim(),
+        address: trimmedAddress,
         deliveryDay: deliveryDay as "TUESDAY" | "THURSDAY",
         frequency: frequency as "WEEKLY" | "BIWEEKLY",
         accessToken: generateAccessToken(),
+        latitude: zoneCheck.coordinates?.lat ?? null,
+        longitude: zoneCheck.coordinates?.lng ?? null,
+        ...(zoneCheck.withinZone
+          ? { status: "APPROVED", autoApproved: true, reviewedAt: new Date() }
+          : {}),
       },
     });
 

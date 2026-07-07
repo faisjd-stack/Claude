@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ADMIN_COOKIE_NAME, isValidAdminSessionValue } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatCents, MONTHLY_PRICE_CENTS } from "@/lib/pricing";
+import { distanceFromOriginMiles, DELIVERY_RADIUS_MILES } from "@/lib/deliveryZone";
 import AdminCustomerActions from "@/components/AdminCustomerActions";
 
 function dayLabel(day: string) {
@@ -11,6 +12,12 @@ function dayLabel(day: string) {
 
 function frequencyLabel(frequency: "WEEKLY" | "BIWEEKLY") {
   return frequency === "WEEKLY" ? "Weekly" : "Biweekly";
+}
+
+function distanceLabel(distanceMiles: number | null) {
+  if (distanceMiles === null) return "Unknown";
+  const label = `${distanceMiles.toFixed(1)} mi`;
+  return distanceMiles <= DELIVERY_RADIUS_MILES ? `${label} ✅` : label;
 }
 
 export default async function AdminDashboardPage() {
@@ -27,6 +34,22 @@ export default async function AdminDashboardPage() {
   const approved = customers.filter((c) => c.status === "APPROVED");
   const others = customers.filter((c) => !["PENDING", "APPROVED"].includes(c.status));
 
+  const pendingDistances = new Map(
+    await Promise.all(
+      pending.map(
+        async (c) =>
+          [
+            c.id,
+            await distanceFromOriginMiles(
+              c.latitude !== null && c.longitude !== null
+                ? { lat: c.latitude, lng: c.longitude }
+                : null
+            ),
+          ] as const
+      )
+    )
+  );
+
   return (
     <>
       <h1>Admin Dashboard</h1>
@@ -41,6 +64,7 @@ export default async function AdminDashboardPage() {
               <tr>
                 <th>Name</th>
                 <th>Address</th>
+                <th>Distance</th>
                 <th>Day</th>
                 <th>Plan</th>
                 <th>Actions</th>
@@ -54,6 +78,7 @@ export default async function AdminDashboardPage() {
                     <div className="muted">{c.email}</div>
                   </td>
                   <td>{c.address}</td>
+                  <td>{distanceLabel(pendingDistances.get(c.id) ?? null)}</td>
                   <td>{dayLabel(c.deliveryDay)}</td>
                   <td>
                     {frequencyLabel(c.frequency)}
@@ -80,6 +105,7 @@ export default async function AdminDashboardPage() {
                 <th>Address</th>
                 <th>Day</th>
                 <th>Plan</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -88,10 +114,14 @@ export default async function AdminDashboardPage() {
                   <td>
                     {c.name}
                     <div className="muted">{c.email}</div>
+                    {c.autoApproved && <span className="badge approved">Auto-approved</span>}
                   </td>
                   <td>{c.address}</td>
                   <td>{dayLabel(c.deliveryDay)}</td>
                   <td>{frequencyLabel(c.frequency)}</td>
+                  <td>
+                    <AdminCustomerActions customerId={c.id} allowApprove={false} />
+                  </td>
                 </tr>
               ))}
             </tbody>

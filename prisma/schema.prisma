@@ -35,6 +35,9 @@ model Customer {
   frequency            Frequency
   status               CustomerStatus @default(PENDING)
   accessToken          String         @unique
+  latitude             Float?
+  longitude            Float?
+  autoApproved         Boolean        @default(false)
   stripeCustomerId     String?
   stripeSubscriptionId String?
   reviewedAt           DateTime?

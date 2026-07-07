@@ -15,8 +15,11 @@ export async function POST(request: NextRequest) {
   }
 
   const customer = await prisma.customer.findUnique({ where: { id: customerId } });
-  if (!customer || customer.status !== "PENDING") {
-    return NextResponse.json({ error: "Account is not pending review." }, { status: 409 });
+  if (!customer || !["PENDING", "APPROVED"].includes(customer.status)) {
+    return NextResponse.json(
+      { error: "Account is not pending review or awaiting payment." },
+      { status: 409 }
+    );
   }
 
   await prisma.customer.update({

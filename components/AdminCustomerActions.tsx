@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AdminCustomerActions({ customerId }: { customerId: string }) {
+export default function AdminCustomerActions({
+  customerId,
+  allowApprove = true,
+}: {
+  customerId: string;
+  allowApprove?: boolean;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,9 +39,11 @@ export default function AdminCustomerActions({ customerId }: { customerId: strin
   return (
     <div>
       <div className="actions">
-        <button onClick={() => act("approve")} disabled={pending !== null}>
-          {pending === "approve" ? "Approving..." : "Approve"}
-        </button>
+        {allowApprove && (
+          <button onClick={() => act("approve")} disabled={pending !== null}>
+            {pending === "approve" ? "Approving..." : "Approve"}
+          </button>
+        )}
         <button
           className="danger"
           onClick={() => act("reject")}
