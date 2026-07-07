@@ -63,6 +63,41 @@ h1 {
   box-shadow: 0 1px 3px rgba(107, 66, 38, 0.06);
 }
 
+.story-card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.story-avatar {
+  flex: 0 0 auto;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--crumb);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.story-card h2 {
+  margin-top: 0;
+}
+
+.story-card p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .story-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}
+
 .price-row {
   display: flex;
   align-items: baseline;

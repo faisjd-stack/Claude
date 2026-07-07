@@ -24,6 +24,24 @@ export default function HomePage() {
         </ul>
       </div>
 
+      <div className="card story-card">
+        <div className="story-avatar" aria-hidden="true">
+          🍞
+        </div>
+        <div>
+          <h2>Meet the Baker</h2>
+          <p>
+            Hi, I&apos;m the baker behind Neighborhood Sourdough. What started
+            as feeding my own family turned into feeding the block &mdash;
+            friends kept asking for extra loaves until I was baking every
+            Tuesday and Thursday anyway. Every loaf is still mixed, shaped,
+            and baked right here in the neighborhood using a starter
+            I&apos;ve kept alive for years, in small batches so it&apos;s
+            always fresh when it reaches your door.
+          </p>
+        </div>
+      </div>
+
       <div className="card">
         <h2>Request an account</h2>
         <p className="muted">
