@@ -1,11 +1,29 @@
 import SignupForm from "@/components/SignupForm";
+import BreadIllustration from "@/components/BreadIllustration";
 import { formatCents, MONTHLY_PRICE_CENTS, PRICE_PER_LOAF_CENTS } from "@/lib/pricing";
 
 export default function HomePage() {
   return (
     <>
-      <h1>Neighborhood Sourdough</h1>
-      <p className="tagline">Fresh-baked sourdough, delivered to your door.</p>
+      <section className="hero">
+        <div className="hero-text">
+          <span className="eyebrow">🥖 Small-batch &middot; Baked in the neighborhood</span>
+          <h1>Neighborhood Sourdough</h1>
+          <p className="tagline">
+            Real sourdough, mixed and baked a few blocks away, delivered still
+            warm from the oven to your door.
+          </p>
+          <div className="trust-pills">
+            <span className="pill">🌾 Wild-yeast starter, no shortcuts</span>
+            <span className="pill">🚚 Tuesday &amp; Thursday delivery</span>
+            <span className="pill">📍 Frisco neighborhood only</span>
+          </div>
+          <a href="#signup" className="cta">
+            Get on the list
+          </a>
+        </div>
+        <BreadIllustration className="hero-art" />
+      </section>
 
       <div className="card">
         <h2>Sourdough Loaf</h2>
@@ -42,7 +60,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" id="signup">
         <h2>Request an account</h2>
         <p className="muted">
           Tell us where to deliver. We review every new address before
